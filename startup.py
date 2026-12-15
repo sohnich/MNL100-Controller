@@ -1,5 +1,6 @@
 from PyQt5.QtWidgets import *
 from PyQt5.QtCore import Qt, QTimer
+from mnl100 import MNL100Error
 import mnl100_helper as mnl
 import quick_tools as qt
 
@@ -39,13 +40,32 @@ class LaserBeam(QDialog):
     def session(self):
         self.label.setText('Shutting down laser')
         mnl.emergencyStop(self.terminal)
+        try:
+            mnl.shutdown()
+        except AttributeError:
+            pass
         qt.LaserContainer.laser = None
         self.loading.setValue(1)
         self.label.setText('Retrieving serial data')
-        mnl.serialScan(self.terminal)
+        devices = mnl.serialScan(self.terminal)
         self.loading.setValue(2)
         self.label.setText('Attempting laser connection...')
-        connect = mnl.connect(self.terminal)
+        if len(devices) == 0:
+            connect = mnl.connect(terminal=self.terminal)
+        else:
+            connect = 'no device connected. Check connection and restart'
+            for i in range(len(devices)):
+                try:
+                    connect = mnl.connect(terminal=self.terminal, port=devices[i])
+                    break
+                except MNL100Error:
+                    if i == len(devices) - 1:
+                        err = Error(connect)
+                        self.loading.setValue(5)
+                        self.done(QDialog.Accepted)
+                        return
+                    else:
+                        continue
         if connect:
             err = Error(connect)
             self.loading.setValue(5)

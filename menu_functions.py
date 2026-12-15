@@ -1,10 +1,10 @@
 import PyQt5.QtGui
 from PyQt5.QtWidgets import *
 from PyQt5.QtCore import Qt, QTimer
-import sohnichQt as sqt
 import mnl100_helper as mnl
 import quick_tools as qt
 from startup import Start
+from mnl100 import MNL100Error
 
 
 class Settings(QDialog):
@@ -187,9 +187,12 @@ class Connection(QDialog):
 
     def startConnection(self):
         self.loading.setValue(1)
-        connection = mnl.connect(terminal=self.terminal, port=self.prefs.port)
+        try:
+            connection = mnl.connect(terminal=self.terminal, port=self.prefs.port)
+        except MNL100Error:
+            connection = True
         if connection:
-            raise ValueError('Laser connection unexpectedly failed')
+            raise ValueError('Laser connection unexpectedly failed, check port settings')
         self.msg.setText('Configuring HV settings')
         self.loading.setValue(2)
         mnl.configure(self.terminal)

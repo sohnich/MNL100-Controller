@@ -108,21 +108,22 @@ class MainView(QVBoxLayout):
         mode = self.mode_options.currentText().lower()
         if mode == 'limit':
             log = f'\nRunning for {self.duration.value()}s:'
-            self.FireOrder = mnl.FireFor(self.Laser, self.duration.value(), terminal=self.Terminal)
+            self.FireOrder = mnl.FireFor(self.Laser, self.duration.value())
         elif mode == 'burst':
             log = f'\nRunning for {self.pulses.value()} shots:'
-            self.FireOrder = mnl.FireShots(self.Laser, self.pulses.value(), terminal=self.Terminal)
+            self.FireOrder = mnl.FireShots(self.Laser, self.pulses.value())
         elif mode == 'auto':
-            log = f'\nRunning for on auto:'
-            self.FireOrder = mnl.Fire(self.Laser, self.Terminal)
+            log = f'\nRunning on auto:'
+            self.FireOrder = mnl.Fire(self.Laser)
         else:
             raise ValueError(f'Corrupt firing mode: "{self.mode_options.currentText}"')
         self.Terminal.print(log)
+        self.FireOrder.UpdateTerminal.connect(self.Terminal.print)
         self.FireOrder.start()
 
     def stop(self):
         if self._stby():
             return
         self.Terminal.print('Cancelling Firing Order...')
-        self.FireOrder.stop()
+        self.FireOrder.requestInterruption()
         self.Laser.stop()

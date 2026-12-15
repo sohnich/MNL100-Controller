@@ -3,7 +3,7 @@ from serial.tools import list_ports
 from pathlib import Path
 from datetime import datetime
 from mnl100 import MNL100, MNL100Error, print_flags
-from PyQt5.QtCore import QThread
+from PyQt5.QtCore import QThread, pyqtSignal
 import jsonpickle
 import json
 import os
@@ -160,11 +160,11 @@ class Fire(QThread):
     Laser needs a normal "on" function like other normal non-pythonified lasers. This implements it via a QThread to
     prevent the application from freezing in a while loop, and supporting interruption.
     """
-    def __init__(self, laser, terminal: qt.Terminal = None):
+    UpdateTerminal = pyqtSignal(str)
+
+    def __init__(self, laser):
         super().__init__()
         self.laser = laser
-        self.stopped = False
-        self.terminal = terminal
 
     def run(self):
         """
@@ -176,32 +176,29 @@ class Fire(QThread):
         shots0 = _quiet(self.laser.status8)["shot_counter"]
         self.laser.start_repetition()
         t0 = time.time()
-        while not self.stopped:
+        while not self.isInterruptionRequested():
             s8 = _quiet(self.laser.status8)
             print(f"\r   shots={s8['shot_counter'] - shots0:5d}  "
                   f"E_avg={s8['energy_avg_uJ']:6.1f} µJ  T1={s8['temp1_C']} °C ", end="")
-            if self.terminal:
-                self.terminal.print(f"\r   shots={s8['shot_counter'] - shots0:5d}  "
-                                    f"E_avg={s8['energy_avg_uJ']:6.1f} µJ  T1={s8['temp1_C']} °C ")
+            self.UpdateTerminal.emit(f"\r   shots={s8['shot_counter'] - shots0:5d}  "
+                                     f"E_avg={s8['energy_avg_uJ']:6.1f} µJ  T1={s8['temp1_C']} °C ")
             time.sleep(0.5)
         s8 = _quiet(self.laser.status8)
         _record("repetition", seconds=round(time.time() - t0, 1), shots_fired=s8["shot_counter"] - shots0,
                 rep_hz=s7["frequency_set"], hv_percent=s7["hv_percent"], energy_avg_uJ=s8["energy_avg_uJ"],
                 temp1_C=s8["temp1_C"])
 
-    def stop(self):
-        self.stopped = True
-
 
 class FireFor(QThread):
     """
     Modded version of fire_for() to support interruption.
     """
-    def __init__(self, laser, seconds, terminal: qt.Terminal = None):
+    UpdateTerminal = pyqtSignal(str)
+
+    def __init__(self, laser, seconds):
         super().__init__()
         self.laser = laser
         self.seconds = seconds
-        self.terminal = terminal
 
     def run(self):
         """Fire continuously at the current rate for `seconds`, then STOP. Laser must be in STANDBY."""
@@ -214,9 +211,8 @@ class FireFor(QThread):
                 if self.isInterruptionRequested():
                     break
                 s8 = _quiet(self.laser.status8)
-                if self.terminal:
-                    self.terminal.print(f"\r   t={t:5.1f}/{self.seconds} s  shots={s8['shot_counter'] - shots0:5d}"
-                                        f"  E_avg={s8['energy_avg_uJ']:6.1f} µJ  T1={s8['temp1_C']} °C ")
+                self.UpdateTerminal.emit(f"\r   t={t:5.1f}/{self.seconds} s  shots={s8['shot_counter'] - shots0:5d}"
+                                         f"  E_avg={s8['energy_avg_uJ']:6.1f} µJ  T1={s8['temp1_C']} °C ")
                 print(f"\r   t={t:5.1f}/{self.seconds} s  shots={s8['shot_counter'] - shots0:5d}  "
                       f"E_avg={s8['energy_avg_uJ']:6.1f} µJ  T1={s8['temp1_C']} °C ", end="")
                 time.sleep(0.5)
@@ -230,20 +226,18 @@ class FireFor(QThread):
                 rep_hz=s7["frequency_set"], hv_percent=s7["hv_percent"], energy_avg_uJ=s8["energy_avg_uJ"],
                 temp1_C=s8["temp1_C"])
 
-    def stop(self):
-        self.requestInterruption()
-
 
 class FireShots(QThread):
     """
     Modded version of fire_shots() to support interruption.
     """
-    def __init__(self, laser, pulses, timeout_s=None, terminal: qt.Terminal = None):
+    UpdateTerminal = pyqtSignal(str)
+
+    def __init__(self, laser, pulses, timeout_s=None):
         super().__init__()
         self.laser = laser
         self.n = pulses
         self.timeout_s = timeout_s
-        self.terminal = terminal
 
     def run(self):
         """Fire exactly n shots (burst mode). Laser must be in STANDBY."""
@@ -269,13 +263,8 @@ class FireShots(QThread):
                 energy_avg_uJ=s8["energy_avg_uJ"], energy_last_uJ=_last_shot_uJ(s7), temp1_C=s8["temp1_C"])
         print(f"   fired {fired}/{self.n} shots | energy: last {_last_shot_uJ(s7)} µJ, "
               f"20-shot avg {s8['energy_avg_uJ']} µJ | T1 {s8['temp1_C']} °C")
-        if self.terminal:
-            self.terminal.print(f"   fired {fired}/{self.n} shots | energy: last {_last_shot_uJ(s7)} µJ, "
-                                f"20-shot avg {s8['energy_avg_uJ']} µJ | T1 {s8['temp1_C']} °C")
-
-    def stop(self):
-        self.requestInterruption()
-
+        self.UpdateTerminal.emit(f"   fired {fired}/{self.n} shots | energy: last {_last_shot_uJ(s7)} µJ, "
+                                 f"20-shot avg {s8['energy_avg_uJ']} µJ | T1 {s8['temp1_C']} °C")
 
 # ##-----------------------------------// MNL CODE //-----------------------------------## #
 
