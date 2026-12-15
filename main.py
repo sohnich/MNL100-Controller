@@ -12,11 +12,6 @@ import controller_window as cw
 import mnl100_helper as mnl
 import quick_tools as qt
 import traceback
-import serial
-import numpy as np
-# import sohnichQt as sqt
-# import qdarkstyle
-# from matplotlib.pyplot import style
 import sys
 from PyQt5.QtWidgets import *
 from PyQt5.QtCore import Qt

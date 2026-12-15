@@ -209,7 +209,10 @@ def file_settings():
 
 def file_exit():
     mnl.emergencyStop()
-    mnl.shutdown()
+    try:
+        mnl.shutdown()
+    except AttributeError:
+        pass
     QApplication.quit()
 
 
