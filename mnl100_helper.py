@@ -19,19 +19,15 @@ MAX_PULSE_FREQUENCY = 25
 class Preferences:
     def __init__(self):
         # initialize all settings with default values
-        self.serial_all_devices = None
         self.port = None
-        self._config_serial()
-        self.rep_rate = 10          # repetition rate while looking at the beam
-        self.HV_percent = 100
-        self.transmission = 100     # attenuator transmission (100 = fully open = max energy)
-
-    def _config_serial(self):
         self.serial_all_devices = serialScan()
         if len(self.serial_all_devices) == 0:
             self.port = None
         else:
             self.port = list(self.serial_all_devices.keys())[0]
+        self.rep_rate = 10          # repetition rate while looking at the beam
+        self.HV_percent = 100
+        self.transmission = 100     # attenuator transmission (100 = fully open = max energy)
 
     def store(self):
         """Store values to app preferences file."""
@@ -46,7 +42,6 @@ class Preferences:
                 try:
                     prefs = jsonpickle.decode(prefs_raw)
                     self.__dict__.update(prefs.__dict__)
-                    self._config_serial()
                 except json.decoder.JSONDecodeError:
                     # file is corrupted, make a new one
                     self.store()
