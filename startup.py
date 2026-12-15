@@ -47,7 +47,7 @@ class LaserBeam(QDialog):
         qt.LaserContainer.laser = None
         self.loading.setValue(1)
         self.label.setText('Retrieving serial data')
-        devices = mnl.serialScan(self.terminal)
+        devices = list(mnl.serialScan(self.terminal).keys())
         self.loading.setValue(2)
         self.label.setText('Attempting laser connection...')
         if len(devices) == 0:
