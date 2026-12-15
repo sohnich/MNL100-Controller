@@ -144,7 +144,7 @@ class Settings(QDialog):
         self.serial_description.setText(f'{self.prefs.port}: {self.prefs.serial_all_devices[self.prefs.port]}')
 
     def newPort(self):
-        self.prefs.port = self.serial_ports.value()
+        self.prefs.port = self.serial_ports.currentText()
         self.newDescription()
         text = f'A new port has been selected at {self.prefs.port}, start a new laser connection?'
         button = QMessageBox.question(self, 'Port Changed', text)
@@ -200,7 +200,7 @@ class Connection(QDialog):
             connection = mnl.connect(terminal=self.terminal, port=self.prefs.port)
         except MNL100Error:
             msg = 'Improper laser connection, terminating request.'
-            button = QMessageBox.critical(QWidget(), 'Connect Error', msg, buttons=QMessageBox.Ok)
+            QMessageBox.critical(QWidget(), 'Connect Error', msg, buttons=QMessageBox.Ok)
             self.close()
             self.done(0)
             connection = False
