@@ -206,16 +206,17 @@ class Connection(QDialog):
             connection = False
         if connection:
             raise ValueError('Laser connection unexpectedly failed, check port settings')
-        self.msg.setText('Configuring HV settings')
-        self.loading.setValue(2)
-        mnl.configure(self.terminal)
-        self.msg.setText('Performing final safety checks...')
-        self.loading.setValue(3)
-        new_laser = mnl.checklist(self.terminal)
-        self.loading.setValue(4)
-        qt.LaserContainer.laser = new_laser
-        self.close()
-        self.done(0)
+        elif connection is None:
+            self.msg.setText('Configuring HV settings')
+            self.loading.setValue(2)
+            mnl.configure(self.terminal)
+            self.msg.setText('Performing final safety checks...')
+            self.loading.setValue(3)
+            new_laser = mnl.checklist(self.terminal)
+            self.loading.setValue(4)
+            qt.LaserContainer.laser = new_laser
+            self.close()
+            self.done(0)
 
 
 def file_settings():
