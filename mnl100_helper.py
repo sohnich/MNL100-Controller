@@ -31,7 +31,7 @@ class Preferences:
         if len(self.serial_all_devices) == 0:
             self.port = None
         else:
-            self.port = self.serial_all_devices[0]
+            self.port = list(self.serial_all_devices.keys())[0]
 
     def store(self):
         """Store values to app preferences file."""
@@ -287,7 +287,7 @@ def emergencyStop(terminal=None):
 
 
 def serialScan(terminal=None):
-    buffer = []
+    devices = {}
 
     for p in list_ports.comports():
 
@@ -296,7 +296,7 @@ def serialScan(terminal=None):
                 terminal.print(f"{p.device:<35} {p.description}")
             else:
                 print(f"{p.device:<35} {p.description}")
-            buffer.append(p.device)
+            devices[p.device] = p.description
 
     if sys.platform == "darwin":
         caffeinate = subprocess.Popen(["caffeinate", "-i", "-w", str(os.getpid())])
@@ -305,7 +305,7 @@ def serialScan(terminal=None):
         else:
             print("caffeinate running - Mac will not idle-sleep while this notebook is open")
 
-    return buffer
+    return devices
 
 
 def connect(terminal=None, port=None):

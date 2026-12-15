@@ -23,9 +23,13 @@ class Settings(QDialog):
         self.serial_ports.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
         self.serial_ports.currentTextChanged.connect(self.newPort)
 
+        self.serial_description = QLabel()
+        self.serial_description.setWordWrap(True)
+        if self.prefs.port is not None:
+            self.newDescription()
+
         serial_layout = QHBoxLayout()
         serial_layout.addWidget(QLabel('Serial Port'))
-        # serial_layout.addWidget(sqt.Dropdown(self.prefs, 'port', self.prefs.serial_all_devices))
         serial_layout.addWidget(self.serial_ports)
 
         # laser config
@@ -74,6 +78,7 @@ class Settings(QDialog):
         self.view.addWidget(QLabel('Laser Connection'))
         self.view.addWidget(self.divider())
         self.view.addLayout(serial_layout)
+        self.view.addWidget(self.serial_description)
         self.view.addWidget(QLabel())
         self.view.addWidget(QLabel('Laser Configuration'))
         self.view.addWidget(self.divider())
@@ -135,8 +140,12 @@ class Settings(QDialog):
     def newAttenuation(self):
         self.prefs.transmission = self.transmission.value()
 
+    def newDescription(self):
+        self.serial_description.setText(f'{self.prefs.port}: {self.prefs.serial_all_devices[self.prefs.port]}')
+
     def newPort(self):
         self.prefs.port = self.serial_ports.value()
+        self.newDescription()
         text = f'A new port has been selected at {self.prefs.port}, start a new laser connection?'
         button = QMessageBox.question(self, 'Port Changed', text)
         if button == QMessageBox.Yes:
@@ -183,13 +192,17 @@ class Connection(QDialog):
             self.setLayout(quick_layout)
             QTimer.singleShot(500, self.startConnection)
         else:
-            raise ValueError(f'Unknown device connection count: {self.prefs.serial_all_devices}')
+            raise ValueError(f'Unknown device connection count: {list(self.prefs.serial_all_devices.keys())}')
 
     def startConnection(self):
         self.loading.setValue(1)
         try:
             connection = mnl.connect(terminal=self.terminal, port=self.prefs.port)
         except MNL100Error:
+            msg = 'Improper laser connection, terminating request.'
+            button = QMessageBox.critical(QWidget(), 'Connect Error', msg, buttons=QMessageBox.Ok)
+            self.close()
+            self.done(0)
             connection = True
         if connection:
             raise ValueError('Laser connection unexpectedly failed, check port settings')

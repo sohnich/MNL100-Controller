@@ -1,5 +1,6 @@
 from PyQt5.QtWidgets import *
 from PyQt5.Qt import QIcon
+from mnl100 import MNL100Error
 import sohnichQt as sqt
 import menu_functions as mf
 import mnl100_helper as mnl
@@ -92,7 +93,7 @@ class MainView(QVBoxLayout):
         try:
             self.Laser.standby(False)
             return False
-        except AttributeError:
+        except (AttributeError, MNL100Error):
             msg = 'Improper laser connection, terminating request.'
             button = QMessageBox.critical(QWidget(), 'Connect Error', msg, buttons=QMessageBox.Ok)
             return True
