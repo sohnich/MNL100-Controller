@@ -268,16 +268,17 @@ def help_about():
     dlg.setWindowFlag(Qt.WindowContextHelpButtonHint, False)
     dlg.setMinimumSize(600, 650)
 
-    image, text = QLabel(), QLabel()
+    image, text, version = QLabel(), QLabel(), QLabel()
     logo = PyQt5.QtGui.QPixmap(qt.getPath('assets', 'logo.svg'))
     image.setPixmap(logo.scaled(400, 400, Qt.KeepAspectRatio, Qt.SmoothTransformation))
     year = mnl.time.localtime().tm_year
     if year > 2026:
         year = f'2026-{year}'
     text.setText(f'Copyright ©{year} Hunter Parker')
-
+    version.setText(f'UW Ions: MNL100 UV Laser Controller v{qt.release}')
     quick_layout = QVBoxLayout()
     quick_layout.addWidget(image, alignment=Qt.AlignCenter)
+    quick_layout.addWidget(version, alignment=Qt.AlignCenter)
     quick_layout.addWidget(text, alignment=Qt.AlignCenter)
     quick_layout.addStretch()
     dlg.setLayout(quick_layout)
