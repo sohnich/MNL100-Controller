@@ -41,7 +41,7 @@ class MainWindow(QMainWindow):
         mnl.emergencyStop()
         try:
             mnl.shutdown()
-        except AttributeError:
+        except (AttributeError, MNL100Error):
             pass
         event.accept()
 

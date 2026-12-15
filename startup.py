@@ -42,7 +42,7 @@ class LaserBeam(QDialog):
         mnl.emergencyStop(self.terminal)
         try:
             mnl.shutdown()
-        except AttributeError:
+        except (AttributeError, MNL100Error):
             pass
         qt.LaserContainer.laser = None
         self.loading.setValue(1)

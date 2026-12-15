@@ -203,7 +203,7 @@ class Connection(QDialog):
             button = QMessageBox.critical(QWidget(), 'Connect Error', msg, buttons=QMessageBox.Ok)
             self.close()
             self.done(0)
-            connection = True
+            connection = False
         if connection:
             raise ValueError('Laser connection unexpectedly failed, check port settings')
         self.msg.setText('Configuring HV settings')
@@ -227,7 +227,7 @@ def file_exit():
     mnl.emergencyStop()
     try:
         mnl.shutdown()
-    except AttributeError:
+    except (AttributeError, MNL100Error):
         pass
     QApplication.quit()
 
@@ -236,7 +236,7 @@ def laser_disconnect():
     mnl.emergencyStop()
     try:
         mnl.shutdown()
-    except AttributeError:
+    except (AttributeError, MNL100Error):
         pass
 
 
@@ -244,7 +244,7 @@ def laser_newConnection():
     mnl.emergencyStop()
     try:
         qt.LaserContainer.laser.close()
-    except AttributeError:
+    except (AttributeError, MNL100Error):
         pass
     dialog = Connection()
     dialog.exec()
