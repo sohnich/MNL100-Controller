@@ -150,6 +150,7 @@ class Settings(QDialog):
         text = f'A new port has been selected at {self.prefs.port}, start a new laser connection?'
         button = QMessageBox.question(self, 'Port Changed', text)
         if button == QMessageBox.Yes:
+            self.prefs.store()
             laser_newConnection()
             return
         else:
