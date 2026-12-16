@@ -93,4 +93,4 @@ def getIcons():
 
 
 LaserContainer = AppLaser()
-release = '1.0.5'
+release = '1.0.6'

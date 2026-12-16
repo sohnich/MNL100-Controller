@@ -21,6 +21,7 @@ class Settings(QDialog):
         self.serial_ports = QComboBox()
         self.serial_ports.addItems(self.prefs.serial_all_devices)
         self.serial_ports.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+        self.serial_ports.setCurrentText(self.prefs.port)
         self.serial_ports.currentTextChanged.connect(self.newPort)
 
         self.serial_description = QLabel()
